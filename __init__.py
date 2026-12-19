@@ -18,9 +18,10 @@ handler = ProfilerXProgressHandler(storage)
 # on every execution, which blows away all handlers. We re-add ours each time.
 _original_reset = progress.reset_progress_state
 
-def _patched_reset(prompt_id, dynprompt):
-    _original_reset(prompt_id, dynprompt)
+def _patched_reset(*args, **kwargs):
+    result = _original_reset(*args, **kwargs)
     progress.add_progress_handler(handler)
+    return result
 
 # Patch both the module-level function and the imported reference in execution.py
 progress.reset_progress_state = _patched_reset
